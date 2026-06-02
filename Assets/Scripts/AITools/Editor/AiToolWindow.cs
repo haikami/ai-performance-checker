@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AiTools.Core;
 using UnityEditor;
@@ -10,6 +11,7 @@ namespace AiTools.Editor
         [SerializeField]
         private LlmProviderConfig _providerConfig;
 
+        private readonly List<Object> assets = new();
         private ILlmProvider _provider;
         private bool _isWaiting;
         private string _lastError;
@@ -38,6 +40,12 @@ namespace AiTools.Editor
             EditorGUILayout.Space();
             DrawSendButton();
             DrawError();
+            
+            DrawToolbar();
+            GUILayout.Space(10);
+            DrawDropArea();
+            GUILayout.Space(10);
+            DrawAssetList();
         }
 
         // ── Private drawing ───────────────────────────────────────────────────
@@ -106,5 +114,134 @@ namespace AiTools.Editor
 
             }, TaskScheduler.FromCurrentSynchronizationContext());
         }
+        private void DrawToolbar()
+    {
+        EditorGUILayout.BeginHorizontal();
+        
+
+        if (GUILayout.Button("Clear"))
+        {
+            assets.Clear();
+        }
+
+        EditorGUILayout.EndHorizontal();
+    }
+
+    private void DrawDropArea()
+    {
+        Rect dropArea = GUILayoutUtility.GetRect(
+            0,
+            80,
+            GUILayout.ExpandWidth(true));
+
+        GUI.Box(dropArea, "Drag & Drop Files or Folders Here");
+
+        Event evt = Event.current;
+
+        switch (evt.type)
+        {
+            case EventType.DragUpdated:
+            case EventType.DragPerform:
+            {
+                if (!dropArea.Contains(evt.mousePosition))
+                    return;
+
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+
+                if (evt.type == EventType.DragPerform)
+                {
+                    DragAndDrop.AcceptDrag();
+                    AddAssets(DragAndDrop.objectReferences);
+                }
+
+                evt.Use();
+                break;
+            }
+        }
+    }
+
+    private void DrawAssetList()
+    {
+        EditorGUILayout.LabelField(
+            $"Assets ({assets.Count})",
+            EditorStyles.boldLabel);
+
+        GUILayout.Space(5);
+
+        for (int i = 0; i < assets.Count; i++)
+        {
+            Object asset = assets[i];
+
+            if (asset == null)
+                continue;
+
+            EditorGUILayout.BeginHorizontal();
+
+            Texture icon = AssetDatabase.GetCachedIcon(
+                AssetDatabase.GetAssetPath(asset));
+
+            GUILayout.Label(
+                icon,
+                GUILayout.Width(18),
+                GUILayout.Height(18));
+
+            EditorGUILayout.LabelField(asset.name);
+
+            if (GUILayout.Button("X", GUILayout.Width(25)))
+            {
+                assets.RemoveAt(i);
+                i--;
+            }
+
+            EditorGUILayout.EndHorizontal();
+        }
+    }
+
+    private void AddAssets(Object[] objectsToAdd)
+    {
+        foreach (Object obj in objectsToAdd)
+        {
+            if (obj == null)
+                continue;
+
+            if (!assets.Contains(obj))
+            {
+                assets.Add(obj);
+            }
+        }
+
+        Repaint();
+    }
     }
 }
+
+/*
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+public class AssetListWindow : EditorWindow
+{
+    private readonly List<Object> assets = new();
+
+    [MenuItem("Tools/Asset List Window")]
+    private static void ShowWindow()
+    {
+        GetWindow<AssetListWindow>("Asset List");
+    }
+
+    private void OnGUI()
+    {
+        DrawToolbar();
+
+        GUILayout.Space(10);
+
+        DrawDropArea();
+
+        GUILayout.Space(10);
+
+        DrawAssetList();
+    }
+
+}
+ */

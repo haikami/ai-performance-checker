@@ -36,7 +36,7 @@ namespace AiTools.Providers
             _config = config;
         }
 
-        public async Task<string> Complete(string prompt)
+        public async Task<string> Complete(string prompt, List<Object> context = null)
         {
             var body = new
             {
