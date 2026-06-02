@@ -11,7 +11,7 @@ namespace AiTools.Editor
         [SerializeField]
         private LlmProviderConfig _providerConfig;
 
-        private readonly List<Object> assets = new();
+        protected readonly List<Object> _assets = new();
         private ILlmProvider _provider;
         private bool _isWaiting;
         private string _lastError;
@@ -121,7 +121,7 @@ namespace AiTools.Editor
 
         if (GUILayout.Button("Clear"))
         {
-            assets.Clear();
+            _assets.Clear();
         }
 
         EditorGUILayout.EndHorizontal();
@@ -163,14 +163,14 @@ namespace AiTools.Editor
     private void DrawAssetList()
     {
         EditorGUILayout.LabelField(
-            $"Assets ({assets.Count})",
+            $"Assets ({_assets.Count})",
             EditorStyles.boldLabel);
 
         GUILayout.Space(5);
 
-        for (int i = 0; i < assets.Count; i++)
+        for (int i = 0; i < _assets.Count; i++)
         {
-            Object asset = assets[i];
+            Object asset = _assets[i];
 
             if (asset == null)
                 continue;
@@ -189,7 +189,7 @@ namespace AiTools.Editor
 
             if (GUILayout.Button("X", GUILayout.Width(25)))
             {
-                assets.RemoveAt(i);
+                _assets.RemoveAt(i);
                 i--;
             }
 
@@ -204,9 +204,9 @@ namespace AiTools.Editor
             if (obj == null)
                 continue;
 
-            if (!assets.Contains(obj))
+            if (!_assets.Contains(obj))
             {
-                assets.Add(obj);
+                _assets.Add(obj);
             }
         }
 

@@ -1,4 +1,5 @@
 using AiTools.Editor;
+using AiTools.Editor.Helpers;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,17 +25,26 @@ namespace AiTools.Tools
             EditorGUILayout.LabelField("Prompt", EditorStyles.boldLabel);
             _prompt = EditorGUILayout.TextArea(_prompt, GUILayout.MinHeight(80));
 
-            if (!string.IsNullOrEmpty(_response))
-            {
-                EditorGUILayout.Space();
-                EditorGUILayout.LabelField("Response", EditorStyles.boldLabel);
-                _scroll = EditorGUILayout.BeginScrollView(_scroll, GUILayout.MinHeight(120));
-                EditorGUILayout.SelectableLabel(_response, EditorStyles.wordWrappedLabel, GUILayout.ExpandHeight(true));
-                EditorGUILayout.EndScrollView();
-            }
+            GUIStyle style = new GUIStyle(EditorStyles.wordWrappedLabel);
+
+            float width = EditorGUIUtility.currentViewWidth - 40;
+            float height = style.CalcHeight(new GUIContent(_response), width);
+
+            _scroll = EditorGUILayout.BeginScrollView(
+                _scroll,
+                false,
+                true,
+                GUILayout.Height(300));
+
+            EditorGUILayout.SelectableLabel(
+                _response,
+                style,
+                GUILayout.Height(height));
+
+            EditorGUILayout.EndScrollView();
         }
 
-        protected override string BuildPrompt() => _prompt;
+        protected override string BuildPrompt() => AssetContextBuilder.BuildPrompt(_prompt, _assets);
 
         protected override void OnResponseReceived(string response) => _response = response;
     }

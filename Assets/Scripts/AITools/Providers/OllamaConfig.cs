@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -30,7 +29,7 @@ namespace AiTools.Providers
             _config = config;
         }
 
-        public async Task<string> Complete(string prompt, List<Object> context = null)
+        public async Task<string> Complete(string prompt)
         {
             var body = new
             {
