@@ -1,0 +1,13 @@
+{
+  "name": "com.haykp.aitools",
+  "version": "1.0.0",
+  "displayName": "AI Tools",
+  "description": "LLM-integrated Unity Editor tooling",
+  "unity": "2021.3",
+  "author": {
+    "name": "Hayk"
+  },
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+  }
+}

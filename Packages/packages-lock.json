@@ -1,5 +1,13 @@
 {
   "dependencies": {
+    "com.haykp.aitools": {
+      "version": "file:com.haykp.aitools",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
+      }
+    },
     "com.unity.ext.nunit": {
       "version": "2.0.5",
       "depth": 1,
