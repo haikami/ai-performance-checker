@@ -83,7 +83,7 @@ namespace AiTools.Editor
             EditorGUILayout.HelpBox(_lastError, MessageType.Error);
         }
 
-        private void Send()
+        protected void Send()
         {
             _lastError = null;
             _isWaiting = true;
